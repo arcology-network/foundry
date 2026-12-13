@@ -276,6 +276,17 @@ impl CallArgs {
                 .await;
         }
 
+        #[cfg(feature = "arcology")]
+        if evm_opts.networks.is_arcology() {
+            return self
+                .run_with_network_and_opts::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+                    config,
+                    evm_opts,
+                    auth_preflight,
+                )
+                .await;
+        }
+
         self.run_with_network_and_opts::<EthEvmNetwork>(config, evm_opts, auth_preflight).await
     }
 

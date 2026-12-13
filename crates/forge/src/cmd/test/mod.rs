@@ -277,6 +277,8 @@ enum NetworkDispatchKind {
     Monad,
     #[cfg(feature = "optimism")]
     Optimism,
+    #[cfg(feature = "arcology")]
+    Arcology,
     Eth,
 }
 
@@ -293,6 +295,11 @@ const fn network_dispatch_kind(evm_opts: &EvmOpts) -> NetworkDispatchKind {
     #[cfg(feature = "optimism")]
     if evm_opts.networks.is_optimism() {
         return NetworkDispatchKind::Optimism;
+    }
+
+    #[cfg(feature = "arcology")]
+    if evm_opts.networks.is_arcology() {
+        return NetworkDispatchKind::Arcology;
     }
 
     NetworkDispatchKind::Eth
@@ -2718,6 +2725,18 @@ impl TestArgs {
                 )
                 .await
             }
+            #[cfg(feature = "arcology")]
+            NetworkDispatchKind::Arcology => {
+                self.build_and_run_tests::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+                    config,
+                    evm_opts,
+                    output,
+                    filter,
+                    execution,
+                    resolved_fork,
+                )
+                .await
+            }
             NetworkDispatchKind::Eth => {
                 self.build_and_run_tests::<EthEvmNetwork>(
                     config,
@@ -2756,6 +2775,13 @@ impl TestArgs {
             #[cfg(feature = "optimism")]
             NetworkDispatchKind::Optimism => self
                 .build_fuzz_minimize_runner::<OpEvmNetwork>(config, evm_opts, output, options)
+                .await
+                .map(|runner| fuzz_minimize_replay(runner, filter)),
+            #[cfg(feature = "arcology")]
+            NetworkDispatchKind::Arcology => self
+                .build_fuzz_minimize_runner::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+                    config, evm_opts, output, options,
+                )
                 .await
                 .map(|runner| fuzz_minimize_replay(runner, filter)),
             NetworkDispatchKind::Eth => self

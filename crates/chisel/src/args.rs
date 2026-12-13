@@ -94,6 +94,18 @@ pub async fn run_command(args: Chisel) -> Result<()> {
         .await;
     }
 
+    #[cfg(feature = "arcology")]
+    if evm_opts.networks.is_arcology() {
+        return Box::pin(run_command_with_network::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+            args,
+            config,
+            evm_opts,
+            local_networks,
+            local_chain_id,
+        ))
+        .await;
+    }
+
     Box::pin(run_command_with_network::<EthEvmNetwork>(
         args,
         config,

@@ -27,6 +27,8 @@ use revm::{
     primitives::AddressMap,
     state::{Account, AccountInfo, EvmState},
 };
+#[cfg(feature = "arcology")]
+use rust_common_lib::execution::ParentDb;
 use std::{borrow::Cow, collections::BTreeMap, fmt::Debug};
 
 /// A wrapper around `Backend` that ensures only `revm::DatabaseRef` functions are called.
@@ -390,6 +392,12 @@ impl<FEN: FoundryEvmNetwork> DatabaseExt<FEN::EvmFactory> for CowBackend<'_, FEN
 
     fn set_blockhash(&mut self, block_number: U256, block_hash: B256) {
         self.backend.to_mut().set_blockhash(block_number, block_hash);
+    }
+
+    /// Copies the backend's active database.
+    #[cfg(feature = "arcology")]
+    fn arcology_parent(&self) -> std::sync::Arc<dyn ParentDb> {
+        self.backend.arcology_parent()
     }
 }
 

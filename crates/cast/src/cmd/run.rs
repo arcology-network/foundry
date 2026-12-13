@@ -179,6 +179,13 @@ impl RunArgs {
             return self.run_with_evm::<OpEvmNetwork>(config, evm_opts).await;
         }
 
+        #[cfg(feature = "arcology")]
+        if evm_opts.networks.is_arcology() {
+            return self
+                .run_with_evm::<foundry_evm::core::evm::ArcologyEvmNetwork>(config, evm_opts)
+                .await;
+        }
+
         self.run_with_evm::<EthEvmNetwork>(config, evm_opts).await
     }
 

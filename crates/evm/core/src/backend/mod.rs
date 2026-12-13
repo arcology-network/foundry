@@ -38,6 +38,8 @@ use revm::{
     primitives::{AddressMap, HashMap as Map, KECCAK_EMPTY, Log, hardfork::SpecId},
     state::{Account, AccountInfo, EvmState, EvmStorageSlot, TransactionId},
 };
+#[cfg(feature = "arcology")]
+use rust_common_lib::execution::ParentDb;
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     fmt::Debug,
@@ -546,6 +548,11 @@ pub trait DatabaseExt<F: FoundryEvmFactory>:
     /// - Setting a blockhash for future blocks (number > block.number) has no effect
     /// - Setting a blockhash for blocks older than `block.number - 256` has no effect
     fn set_blockhash(&mut self, block_number: U256, block_hash: B256);
+
+    /// Returns an owned copy of the active database, read by Arcology Multiprocessor jobs below
+    /// the calling transaction's own state.
+    #[cfg(feature = "arcology")]
+    fn arcology_parent(&self) -> std::sync::Arc<dyn ParentDb>;
 }
 
 /// Provides the underlying `revm::Database` implementation.
@@ -2554,6 +2561,15 @@ impl<FEN: FoundryEvmNetwork> DatabaseExt<FEN::EvmFactory> for Backend<FEN> {
             db.cache.block_hashes.insert(block_number.saturating_to(), block_hash);
         } else {
             self.mem_db.cache.block_hashes.insert(block_number.saturating_to(), block_hash);
+        }
+    }
+
+    /// Copies the active fork's database, or the in-memory one outside forking mode.
+    #[cfg(feature = "arcology")]
+    fn arcology_parent(&self) -> std::sync::Arc<dyn ParentDb> {
+        match self.active_fork_db() {
+            Some(db) => rust_common_lib::execution::parent(db.clone()),
+            None => rust_common_lib::execution::parent(self.mem_db.clone()),
         }
     }
 }

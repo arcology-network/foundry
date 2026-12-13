@@ -52,6 +52,7 @@ tempfile.workspace = true
 
 [features]
 default = ["optimism"]
+arcology = ["foundry-evm/arcology"]
 monad = [
     "foundry-common/monad",
     "foundry-config/monad",

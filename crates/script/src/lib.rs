@@ -424,6 +424,16 @@ impl ScriptArgs {
             return Box::pin(self.run_generic_script::<OpEvmNetwork>(config, evm_opts)).await;
         }
 
+        #[cfg(feature = "arcology")]
+        if evm_opts.networks.is_arcology() {
+            return Box::pin(
+                self.run_generic_script::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+                    config, evm_opts,
+                ),
+            )
+            .await;
+        }
+
         Box::pin(self.run_generic_script::<EthEvmNetwork>(config, evm_opts)).await
     }
 

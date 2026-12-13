@@ -129,6 +129,9 @@ pub enum NetworkVariant {
     Tempo,
     #[cfg(feature = "monad")]
     Monad,
+    /// Ethereum with Arcology's concurrency hooks.
+    #[cfg(feature = "arcology")]
+    Arcology,
 }
 
 /// Runtime and initcode byte-size limits for a configured network.
@@ -151,6 +154,8 @@ impl std::str::FromStr for NetworkVariant {
             "tempo" => Ok(Self::Tempo),
             #[cfg(feature = "monad")]
             "monad" => Ok(Self::Monad),
+            #[cfg(feature = "arcology")]
+            "arcology" => Ok(Self::Arcology),
             _ => Err(format!("unknown network variant: {s}")),
         }
     }
@@ -198,6 +203,10 @@ impl NetworkVariant {
             "monad" => Ok(Self::Monad),
             #[cfg(not(feature = "monad"))]
             "monad" => Err("network family `monad` is not enabled in this build".to_string()),
+            #[cfg(feature = "arcology")]
+            "arcology" => Ok(Self::Arcology),
+            #[cfg(not(feature = "arcology"))]
+            "arcology" => Err("network family `arcology` is not enabled in this build".to_string()),
             network => {
                 Err(format!("unsupported network family `{network}` reported by fork endpoint"))
             }
@@ -266,6 +275,8 @@ impl NetworkVariant {
             Self::Monad => MonadHardfork::from_chain_and_timestamp(chain_id, timestamp)
                 .unwrap_or_default()
                 .into(),
+            #[cfg(feature = "arcology")]
+            Self::Arcology => Self::Ethereum.hardfork_at(chain_id, timestamp),
         }
     }
 
@@ -297,6 +308,18 @@ impl NetworkVariant {
         false
     }
 
+    /// Returns `true` if this is the Arcology network variant.
+    #[cfg(feature = "arcology")]
+    pub const fn is_arcology(&self) -> bool {
+        matches!(self, Self::Arcology)
+    }
+
+    /// Returns `false` when Arcology support is not compiled in.
+    #[cfg(not(feature = "arcology"))]
+    pub const fn is_arcology(&self) -> bool {
+        false
+    }
+
     /// Returns the network variant name.
     pub const fn name(&self) -> &'static str {
         match self {
@@ -306,6 +329,8 @@ impl NetworkVariant {
             Self::Tempo => "tempo",
             #[cfg(feature = "monad")]
             Self::Monad => "monad",
+            #[cfg(feature = "arcology")]
+            Self::Arcology => "arcology",
         }
     }
 
@@ -318,6 +343,8 @@ impl NetworkVariant {
             Self::Tempo => Some("tempo"),
             #[cfg(feature = "monad")]
             Self::Monad => Some("monad"),
+            #[cfg(feature = "arcology")]
+            Self::Arcology => None,
         }
     }
 }
@@ -459,6 +486,11 @@ impl NetworkConfigs {
     #[cfg(not(feature = "monad"))]
     pub const fn is_monad(&self) -> bool {
         false
+    }
+
+    /// Returns `true` if the resolved network is Arcology.
+    pub const fn is_arcology(&self) -> bool {
+        if let Some(network) = self.resolved_network() { network.is_arcology() } else { false }
     }
 
     /// Returns additional cheatcode contract addresses for the active network.
@@ -861,6 +893,8 @@ impl From<NetworkVariant> for NetworkConfigs {
             NetworkVariant::Optimism => {
                 Self { network: Some(network), optimism: true, ..Default::default() }
             }
+            #[cfg(feature = "arcology")]
+            NetworkVariant::Arcology => Self { network: Some(network), ..Default::default() },
         }
     }
 }

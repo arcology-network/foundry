@@ -67,6 +67,7 @@ tokio.workspace = true
 
 [features]
 default = ["optimism"]
+arcology = ["foundry-evm-core/arcology"]
 monad = [
     "foundry-evm-core/monad",
     "foundry-evm-hardforks/monad",

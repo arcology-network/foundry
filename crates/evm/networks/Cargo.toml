@@ -49,5 +49,6 @@ serde_json.workspace = true
 
 [features]
 default = ["optimism"]
+arcology = []
 monad = ["dep:monad-revm", "foundry-evm-hardforks/monad"]
 optimism = ["dep:alloy-op-hardforks", "foundry-evm-hardforks/optimism"]

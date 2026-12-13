@@ -42,6 +42,8 @@ impl DAEstimateArgs {
             #[cfg(feature = "monad")]
             NetworkVariant::Monad => unsupported_da_estimation("Monad"),
             NetworkVariant::Tempo => unsupported_da_estimation("Tempo"),
+            #[cfg(feature = "arcology")]
+            NetworkVariant::Arcology => da_estimate::<Ethereum>(&config, block).await,
         }
     }
 }

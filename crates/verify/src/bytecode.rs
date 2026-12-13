@@ -281,6 +281,15 @@ impl VerifyBytecodeArgs {
                 )
                 .await
             }
+            #[cfg(feature = "arcology")]
+            NetworkVariant::Arcology => {
+                self.run_with_network_and_config::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+                    config,
+                    endpoint_identity,
+                    network_was_inferred,
+                )
+                .await
+            }
         }
     }
 

@@ -656,6 +656,17 @@ fn compile_and_test(
                 isolate,
             );
         }
+        #[cfg(feature = "arcology")]
+        if evm.opts.networks.is_arcology() {
+            return compile_and_test_inner::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+                config,
+                evm,
+                filter_args,
+                rerun_failures,
+                selected_sources_relative,
+                isolate,
+            );
+        }
         compile_and_test_inner::<EthEvmNetwork>(
             config,
             evm,
