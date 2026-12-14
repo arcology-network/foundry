@@ -39,7 +39,7 @@ use revm::{
     state::{Account, AccountInfo, EvmState, EvmStorageSlot, TransactionId},
 };
 #[cfg(feature = "arcology")]
-use rust_common_lib::execution::ParentDb;
+use arcology::execution::ParentDb;
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     fmt::Debug,
@@ -2568,8 +2568,8 @@ impl<FEN: FoundryEvmNetwork> DatabaseExt<FEN::EvmFactory> for Backend<FEN> {
     #[cfg(feature = "arcology")]
     fn arcology_parent(&self) -> std::sync::Arc<dyn ParentDb> {
         match self.active_fork_db() {
-            Some(db) => rust_common_lib::execution::parent(db.clone()),
-            None => rust_common_lib::execution::parent(self.mem_db.clone()),
+            Some(db) => arcology::execution::parent(db.clone()),
+            None => arcology::execution::parent(self.mem_db.clone()),
         }
     }
 }

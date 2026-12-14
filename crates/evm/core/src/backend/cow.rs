@@ -28,7 +28,7 @@ use revm::{
     state::{Account, AccountInfo, EvmState},
 };
 #[cfg(feature = "arcology")]
-use rust_common_lib::execution::ParentDb;
+use arcology::execution::ParentDb;
 use std::{borrow::Cow, collections::BTreeMap, fmt::Debug};
 
 /// A wrapper around `Backend` that ensures only `revm::DatabaseRef` functions are called.

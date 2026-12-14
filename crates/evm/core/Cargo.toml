@@ -75,7 +75,7 @@ futures.workspace = true
 itertools.workspace = true
 parking_lot.workspace = true
 rayon = { workspace = true, optional = true }
-rust-common-lib = { workspace = true, optional = true }
+arcology = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -93,7 +93,7 @@ tempo-primitives.workspace = true
 
 [features]
 default = ["optimism"]
-arcology = ["dep:rayon", "dep:rust-common-lib", "foundry-evm-networks/arcology"]
+arcology = ["dep:rayon", "dep:arcology", "foundry-evm-networks/arcology"]
 monad = [
     "anvil/monad",
     "dep:alloy-monad-evm",

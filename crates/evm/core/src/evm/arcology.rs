@@ -24,7 +24,7 @@ use revm::{
     },
     primitives::{AddressSet, hardfork::SpecId},
 };
-use rust_common_lib::execution::{
+use arcology::execution::{
     self, ApiAddress, ArcologyPrecompiles, CallRouter, I256Handler, RuntimeHandler, SetHandler,
     U256Handler, Uuids,
 };
