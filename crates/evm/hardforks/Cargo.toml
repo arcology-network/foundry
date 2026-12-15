@@ -28,9 +28,11 @@ tempo-hardfork.workspace = true
 op-evm2 = { workspace = true, optional = true }
 base-evm2 = { workspace = true, optional = true }
 monad-evm2 = { workspace = true, optional = true }
+optimism-evm2 = { workspace = true, optional = true }
 
 [features]
 default = ["optimism"]
+arcology = ["optimism", "dep:optimism-evm2"]
 monad = ["dep:monad-evm2"]
 base = ["dep:base-common-genesis", "dep:base-evm2"]
 optimism = ["dep:alloy-op-hardforks", "dep:op-evm2"]

@@ -69,6 +69,11 @@ tempo-precompiles.workspace = true
 op-evm2 = { workspace = true, optional = true }
 base-evm2 = { workspace = true, optional = true }
 monad-evm2 = { workspace = true, optional = true }
+arcology = { workspace = true, optional = true }
+optimism-evm2 = { workspace = true, optional = true }
+optimism-hardforks = { workspace = true, optional = true }
+optimism-alloy = { workspace = true, optional = true }
+rayon = { workspace = true, optional = true }
 
 eyre.workspace = true
 futures.workspace = true
@@ -96,6 +101,16 @@ required-features = ["base"]
 
 [features]
 default = ["optimism"]
+arcology = [
+    "optimism",
+    "dep:arcology",
+    "dep:optimism-evm2",
+    "dep:optimism-hardforks",
+    "dep:optimism-alloy",
+    "dep:rayon",
+    "foundry-evm-hardforks/arcology",
+    "foundry-evm-networks/arcology",
+]
 monad = [
     "dep:monad-evm2",
     "foundry-evm-hardforks/monad",

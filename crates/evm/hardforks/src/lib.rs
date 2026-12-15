@@ -408,6 +408,9 @@ pub trait ExecutionSpec: FromEvmVersion {
     // Converts a namespaced Foundry hardfork if it belongs to this spec family.
     fn from_foundry_hardfork(hardfork: FoundryHardfork) -> Option<Self>;
 
+    // Returns the network's default spec.
+    fn network_default() -> Self;
+
     /// Returns this family's hardfork at a historical source-chain timestamp.
     /// Unknown source chains return `None`; this never discovers another execution family.
     fn historical_hardfork(chain_id: u64, timestamp: u64) -> Option<FoundryHardfork> {
@@ -468,6 +471,11 @@ impl FromEvmVersion for SpecId {
 }
 
 impl ExecutionSpec for SpecId {
+    // Returns the network's default spec.
+    fn network_default() -> Self {
+        Self::default()
+    }
+
     // Returns the user-facing name for the active execution spec.
     fn evm_version_name(&self) -> String {
         let name = match self {
@@ -552,6 +560,11 @@ impl FromEvmVersion for OpSpecId {
 
 #[cfg(feature = "optimism")]
 impl ExecutionSpec for OpSpecId {
+    // Returns the network's default spec.
+    fn network_default() -> Self {
+        Self::default()
+    }
+
     // Returns the user-facing name for the active execution spec.
     fn evm_version_name(&self) -> String {
         let name: &'static str = (*self).into();
@@ -601,6 +614,91 @@ impl ExecutionSpec for OpSpecId {
     }
 }
 
+/// Maps an `OptimismHardfork` to the spec of the OP EVM the Arcology engine runs on.
+#[cfg(feature = "arcology")]
+pub fn arcology_spec_id_from_optimism_hardfork(hardfork: OpHardfork) -> optimism_evm2::OpSpecId {
+    use optimism_evm2::OpSpecId;
+    match hardfork {
+        OpHardfork::Bedrock => OpSpecId::BEDROCK,
+        OpHardfork::Regolith => OpSpecId::REGOLITH,
+        OpHardfork::Canyon => OpSpecId::CANYON,
+        OpHardfork::Ecotone => OpSpecId::ECOTONE,
+        OpHardfork::Fjord => OpSpecId::FJORD,
+        OpHardfork::Granite => OpSpecId::GRANITE,
+        OpHardfork::Holocene => OpSpecId::HOLOCENE,
+        OpHardfork::Isthmus => OpSpecId::ISTHMUS,
+        OpHardfork::Jovian => OpSpecId::JOVIAN,
+        OpHardfork::Karst => OpSpecId::KARST,
+        OpHardfork::Lagoon => OpSpecId::LAGOON,
+        f => unreachable!("unimplemented {}", f),
+    }
+}
+
+/// Arcology runs Optimism's hardforks; any other family runs the default Optimism one.
+#[cfg(feature = "arcology")]
+impl From<FoundryHardfork> for optimism_evm2::OpSpecId {
+    fn from(fork: FoundryHardfork) -> Self {
+        match fork {
+            FoundryHardfork::Optimism(hardfork) => {
+                arcology_spec_id_from_optimism_hardfork(hardfork)
+            }
+            _ => arcology_spec_id_from_optimism_hardfork(OpHardfork::default()),
+        }
+    }
+}
+
+/// Picks the Optimism spec that activates an EVM version, as for the Optimism network.
+#[cfg(feature = "arcology")]
+impl FromEvmVersion for optimism_evm2::OpSpecId {
+    fn from_evm_version(version: EvmVersion) -> Self {
+        match version {
+            EvmVersion::Homestead
+            | EvmVersion::TangerineWhistle
+            | EvmVersion::SpuriousDragon
+            | EvmVersion::Byzantium
+            | EvmVersion::Constantinople
+            | EvmVersion::Petersburg
+            | EvmVersion::Istanbul
+            | EvmVersion::Berlin
+            | EvmVersion::London
+            | EvmVersion::Paris => Self::BEDROCK,
+            EvmVersion::Shanghai => Self::CANYON,
+            EvmVersion::Cancun => Self::ECOTONE,
+            EvmVersion::Prague => Self::ISTHMUS,
+            EvmVersion::Osaka | EvmVersion::Amsterdam => Self::KARST,
+        }
+    }
+}
+
+/// The Arcology network's spec: Optimism's hardforks on the engine's OP EVM.
+#[cfg(feature = "arcology")]
+impl ExecutionSpec for optimism_evm2::OpSpecId {
+    // Returns the spec of the default Optimism hardfork.
+    fn network_default() -> Self {
+        arcology_spec_id_from_optimism_hardfork(OpHardfork::default())
+    }
+
+    // Returns the user-facing name for the active execution spec.
+    fn evm_version_name(&self) -> String {
+        format!("{self:?}")
+    }
+
+    // Parses an unnamespaced Optimism hardfork name.
+    fn from_network_hardfork(hardfork: &str) -> Option<Self> {
+        OpHardfork::from_str(hardfork).ok().map(arcology_spec_id_from_optimism_hardfork)
+    }
+
+    // Converts only Optimism namespaced hardforks to an Arcology spec.
+    fn from_foundry_hardfork(hardfork: FoundryHardfork) -> Option<Self> {
+        match hardfork {
+            FoundryHardfork::Optimism(hardfork) => {
+                Some(arcology_spec_id_from_optimism_hardfork(hardfork))
+            }
+            _ => None,
+        }
+    }
+}
+
 impl FromEvmVersion for TempoHardfork {
     fn from_evm_version(_: EvmVersion) -> Self {
         latest_active_tempo_hardfork()
@@ -608,6 +706,11 @@ impl FromEvmVersion for TempoHardfork {
 }
 
 impl ExecutionSpec for TempoHardfork {
+    // Returns the network's default spec.
+    fn network_default() -> Self {
+        Self::default()
+    }
+
     // Returns the user-facing name for the active execution spec.
     fn evm_version_name(&self) -> String {
         self.to_string()
@@ -640,6 +743,11 @@ impl FromEvmVersion for MonadHardfork {
 
 #[cfg(feature = "monad")]
 impl ExecutionSpec for MonadHardfork {
+    // Returns the network's default spec.
+    fn network_default() -> Self {
+        Self::default()
+    }
+
     // Returns the user-facing name for the active execution spec.
     fn evm_version_name(&self) -> String {
         self.to_string()
@@ -689,6 +797,11 @@ impl FromEvmVersion for BaseSpecId {
 
 #[cfg(feature = "base")]
 impl ExecutionSpec for BaseSpecId {
+    // Returns the network's default spec.
+    fn network_default() -> Self {
+        Self::default()
+    }
+
     // Returns the user-facing name for the active execution spec.
     fn evm_version_name(&self) -> String {
         self.to_string()

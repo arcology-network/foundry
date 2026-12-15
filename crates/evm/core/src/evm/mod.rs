@@ -22,7 +22,7 @@ use evm2::{
     evm::precompile::PrecompileProvider, registry::TxRegistry,
 };
 use foundry_common::{FoundryReceiptResponse, FoundryTransactionBuilder, fmt::UIfmt};
-use foundry_evm_hardforks::ExecutionSpec;
+pub use foundry_evm_hardforks::ExecutionSpec;
 use foundry_evm_networks::NetworkConfigs;
 use serde::{Deserialize, Serialize};
 use std::fmt::Debug;
@@ -45,6 +45,8 @@ pub use snapshot::*;
 mod tx;
 pub use tx::*;
 
+#[cfg(feature = "arcology")]
+pub mod arcology;
 #[cfg(feature = "base")]
 pub mod base;
 pub mod eth;
@@ -54,6 +56,8 @@ pub mod monad;
 pub mod op;
 pub mod tempo;
 
+#[cfg(feature = "arcology")]
+pub use arcology::ArcologyEvmNetwork;
 #[cfg(feature = "base")]
 pub use base::BaseEvmNetwork;
 pub use eth::*;
@@ -109,7 +113,7 @@ pub trait FoundryEvmFactory: Clone + Debug + Default + Send + Sync + 'static {
     /// evm2 type family: spec, transaction, block, EVM and result extensions.
     type Types: FoundryExecutionHooks
         + EvmTypesHost<
-            SpecId: ExecutionSpec + Default + Debug + PartialEq + Send + Sync + Unpin,
+            SpecId: ExecutionSpec + Debug + PartialEq + Send + Sync + Unpin,
             Tx: Typed2718 + Clone + Debug + Send + Sync,
             BlockEnvExt: Copy + Debug + Default + Send + Sync + 'static,
             EvmExt: FoundryEvmExt<<Self::Types as EvmTypesHost>::Tx>,

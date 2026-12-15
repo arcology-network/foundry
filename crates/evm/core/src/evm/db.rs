@@ -43,6 +43,13 @@ pub trait FoundryDatabase: DynDatabase {
     /// Sets whether the execution reading this database applies EIP-161, under which empty
     /// accounts do not exist.
     fn set_eip161(&self, _eip161: bool) {}
+
+    /// Returns another handle to this database if it is shareable, such as for Arcology's
+    /// Multiprocessor jobs, which read it from other threads.
+    #[cfg(feature = "arcology")]
+    fn try_clone_backing(&self) -> Option<Box<dyn BackingDb>> {
+        None
+    }
 }
 
 impl FoundryDatabase for EmptyDB {}
@@ -81,6 +88,12 @@ impl FoundryDatabase for Box<dyn BackingDb> {
 
     fn set_eip161(&self, eip161: bool) {
         (**self).set_eip161(eip161);
+    }
+
+    /// Returns another handle to the same source.
+    #[cfg(feature = "arcology")]
+    fn try_clone_backing(&self) -> Option<Box<dyn BackingDb>> {
+        Some(self.clone_backing())
     }
 }
 
@@ -321,5 +334,12 @@ impl FoundryDatabase for AcceptedView {
 
     fn set_eip161(&self, eip161: bool) {
         self.backing.set_eip161(eip161);
+    }
+
+    /// Returns another view of the same accepted state over another handle to the backing
+    /// database.
+    #[cfg(feature = "arcology")]
+    fn try_clone_backing(&self) -> Option<Box<dyn BackingDb>> {
+        Some(Box::new(self.clone()))
     }
 }

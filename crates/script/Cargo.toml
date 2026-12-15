@@ -67,6 +67,7 @@ alloy-signer-local.workspace = true
 
 [features]
 default = ["optimism"]
+arcology = ["foundry-evm/arcology", "forge-verify/arcology"]
 monad = [
     "anvil/monad",
     "foundry-config/monad",

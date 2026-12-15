@@ -459,8 +459,8 @@ impl<F: FoundryEvmFactory> ExecutionLifecycle<F> {
         match &context.cache {
             None => self.factory.create_evm(db, env),
             Some(cache) => {
-                let factory = self.factory.configure_for(&db, &env);
                 let view = AcceptedView { cache: Arc::clone(cache), backing: db };
+                let factory = self.factory.configure_for(&view, &env);
                 factory.new_evm_with_ext(view, env, context.ext.get())
             }
         }
@@ -764,8 +764,7 @@ impl<F: FoundryEvmFactory> ExecutionLifecycle<F> {
         }
         if let Some(mut env) = self.pending_env.take() {
             env.block = *evm.block();
-            let db = self.forks.active_db();
-            self.factory.configure_for(&db, &env).set_env(evm, env);
+            self.factory.configure_for(&self.accepted_db(), &env).set_env(evm, env);
             self.sync_database_policy(evm);
         }
     }
@@ -778,8 +777,7 @@ impl<F: FoundryEvmFactory> ExecutionLifecycle<F> {
         env: EvmEnv<F::Types>,
         phase: ExecutionPhase,
     ) {
-        let db = self.forks.active_db();
-        let factory = self.factory.configure_for(&db, &env);
+        let factory = self.factory.configure_for(&self.accepted_db(), &env);
         self.apply_env(&factory, evm, env, phase)
     }
 
@@ -916,8 +914,7 @@ impl<F: FoundryEvmFactory> ExecutionLifecycle<F> {
         evm: &mut Evm<'_, F::Types>,
         env: EvmEnv<F::Types>,
     ) -> Evm<'a, F::Types> {
-        let db = self.forks.active_db();
-        let factory = self.factory.configure_for(&db, &env);
+        let factory = self.factory.configure_for(&self.accepted_db(), &env);
         let mut frame = factory.new_evm_with_ext(EmptyDB::default(), env, evm.ext().clone());
         let state = mem::replace(evm.state_mut(), State::new(EmptyDB::default()));
         // SAFETY: `State`'s lifetime only bounds its databases, which the caller guarantees

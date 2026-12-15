@@ -106,8 +106,8 @@ pub(crate) mod tests {
         evm::{AccountInfo, InMemoryDB},
     };
     use foundry_evm_core::evm::{
-        EvmEnv, EvmFactoryFor, FoundryEvmFactory, FoundryEvmNetwork, FoundryTxConversion, SpecFor,
-        TransactionRequestFor, TypesFor,
+        EvmEnv, EvmFactoryFor, ExecutionSpec, FoundryEvmFactory, FoundryEvmNetwork,
+        FoundryTxConversion, SpecFor, TransactionRequestFor, TypesFor,
     };
 
     pub(crate) const TARGET: Address = Address::with_last_byte(0xC0);
@@ -135,7 +135,7 @@ pub(crate) mod tests {
             AccountInfo::default().with_code(Bytecode::new_legacy(Bytes::copy_from_slice(code))),
         );
         let factory = EvmFactoryFor::<FEN>::default();
-        let spec = SpecFor::<FEN>::default();
+        let spec = SpecFor::<FEN>::network_default();
         let env = EvmEnv::new(spec, factory.version(spec, chain_id), Default::default());
         let mut evm = factory.create_evm(db, env);
         evm.set_inspector(inspector);

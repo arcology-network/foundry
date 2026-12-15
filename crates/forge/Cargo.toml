@@ -146,6 +146,7 @@ aws-kms = ["foundry-wallets/aws-kms"]
 gcp-kms = ["foundry-wallets/gcp-kms"]
 turnkey = ["foundry-wallets/turnkey"]
 touch-id = ["foundry-wallets/touch-id"]
+arcology = ["foundry-evm/arcology", "forge-script/arcology", "forge-verify/arcology"]
 monad = [
     "anvil/monad",
     "foundry-config/monad",

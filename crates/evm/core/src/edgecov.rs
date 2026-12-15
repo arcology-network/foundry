@@ -289,7 +289,7 @@ pub(crate) fn execution_config<T: EvmTypesHost>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::evm::{EthEvmFactory, FoundryEvmFactory, SpecOf};
+    use crate::evm::{EthEvmFactory, ExecutionSpec, FoundryEvmFactory, SpecOf};
     use evm2::OpcodeChange;
     use tempo_evm::TempoEvmFactory;
 
@@ -319,7 +319,7 @@ mod tests {
 
     /// Asserts that `F`'s opcode table is its network's default table plus the probes.
     fn assert_adds_only_probes<F: FoundryEvmFactory>() {
-        let spec = SpecOf::<F>::default();
+        let spec = SpecOf::<F>::network_default();
         let version = F::default().version(spec, 1);
         let ours = F::default().execution_config(spec, version).opcode_view();
         let default =

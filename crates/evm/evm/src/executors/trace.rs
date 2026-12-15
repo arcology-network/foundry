@@ -257,7 +257,7 @@ mod tests {
     use super::*;
     use alloy_network::TransactionBuilder;
     use alloy_rpc_types::state::AccountOverride;
-    use foundry_evm_core::evm::{EthEvmNetwork, EvmEnv, FoundryEvmFactory};
+    use foundry_evm_core::evm::{EthEvmNetwork, EvmEnv, ExecutionSpec, FoundryEvmFactory};
 
     #[cfg(feature = "base")]
     use foundry_evm_core::evm::BaseEvmNetwork;
@@ -275,7 +275,7 @@ mod tests {
         SpecFor<FEN>: std::fmt::Debug + PartialEq,
     {
         let mut config = Config { networks, hardfork: Some(configured), ..Default::default() };
-        let spec = SpecFor::<FEN>::default();
+        let spec = SpecFor::<FEN>::network_default();
         let factory = EvmFactoryFor::<FEN>::default();
         let mut env = EvmEnv::new(spec, factory.version(spec, 999_999), Default::default());
         let hardfork = TracingExecutor::<FEN>::resolve_spec_for_chain(

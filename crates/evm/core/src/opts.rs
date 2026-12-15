@@ -1112,7 +1112,7 @@ impl EvmOpts {
         source_chain_id: ChainId,
         block: &N::BlockResponse,
     ) -> EvmEnvFor<FEN> {
-        let spec = SpecFor::<FEN>::default();
+        let spec = SpecFor::<FEN>::network_default();
         let mut evm_env = EvmEnv::new(
             spec,
             self.version(EvmFactoryFor::<FEN>::default().version(spec, chain_id)),
@@ -1130,7 +1130,7 @@ impl EvmOpts {
     /// Returns the environment configured with only local settings, with the network's default
     /// spec.
     pub fn local_evm_env<FEN: FoundryEvmNetwork>(&self) -> EvmEnvFor<FEN> {
-        let spec = SpecFor::<FEN>::default();
+        let spec = SpecFor::<FEN>::network_default();
         let chain_id = self.env.chain_id.unwrap_or(foundry_common::DEV_CHAIN_ID);
         let block = BlockEnv::<TypesFor<FEN>> {
             number: self.env.block_number,

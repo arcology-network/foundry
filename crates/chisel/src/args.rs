@@ -117,6 +117,18 @@ pub async fn run_command(args: Chisel) -> Result<()> {
             ))
             .await
         }
+        #[cfg(feature = "arcology")]
+        NetworkVariant::Arcology => {
+            Box::pin(run_command_with_network::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+                args,
+                config,
+                evm_opts,
+                ExecutorBuilder::<foundry_evm::core::evm::ArcologyEvmNetwork>::new(),
+                local_networks,
+                local_chain_id,
+            ))
+            .await
+        }
         #[cfg(feature = "optimism")]
         NetworkVariant::Optimism => {
             Box::pin(run_command_with_network::<OpEvmNetwork>(

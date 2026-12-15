@@ -240,6 +240,11 @@ macro_rules! dispatch_network {
                 type $fen = MonadEvmNetwork;
                 $body
             }
+            #[cfg(feature = "arcology")]
+            NetworkVariant::Arcology => {
+                type $fen = foundry_evm::core::evm::ArcologyEvmNetwork;
+                $body
+            }
             #[cfg(feature = "optimism")]
             NetworkVariant::Optimism => {
                 type $fen = OpEvmNetwork;

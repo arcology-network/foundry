@@ -377,6 +377,15 @@ tempo-precompiles = { git = "https://github.com/tempoxyz/tempo", rev = "4008a298
 op-evm2 = { git = "https://github.com/foundry-rs/evm2-networks", rev = "b6116c79df5f3c14de93e4350357beb0fe31cae7", default-features = false }
 base-evm2 = { git = "https://github.com/foundry-rs/evm2-networks", rev = "b6116c79df5f3c14de93e4350357beb0fe31cae7", default-features = false }
 monad-evm2 = { git = "https://github.com/foundry-rs/evm2-networks", rev = "b6116c79df5f3c14de93e4350357beb0fe31cae7", default-features = false }
+# Arcology: the engine, and the ethereum-optimism OP crates it runs on, at the engine's revision.
+arcology = { path = "../rust/arcology" }
+optimism-evm2 = { package = "op-evm2", git = "https://github.com/ethereum-optimism/optimism", rev = "63b1867cbaea5033ebfdc363b2588d3811983db9", default-features = false, features = [
+    "std",
+] }
+optimism-hardforks = { package = "alloy-op-hardforks", git = "https://github.com/ethereum-optimism/optimism", rev = "63b1867cbaea5033ebfdc363b2588d3811983db9" }
+optimism-alloy = { package = "op-alloy", git = "https://github.com/ethereum-optimism/optimism", rev = "63b1867cbaea5033ebfdc363b2588d3811983db9", features = [
+    "consensus",
+] }
 
 ## alloy
 alloy-consensus = { version = "2.5.0", default-features = false }

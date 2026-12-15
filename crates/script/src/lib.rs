@@ -579,6 +579,15 @@ impl ScriptArgs {
                 })
                 .await
             }
+            #[cfg(feature = "arcology")]
+            NetworkVariant::Arcology => {
+                Box::pin(self.run_generic_script::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+                    config,
+                    evm_opts,
+                    ExecutorBuilder::<foundry_evm::core::evm::ArcologyEvmNetwork>::new(),
+                ))
+                .await
+            }
             #[cfg(feature = "optimism")]
             NetworkVariant::Optimism => {
                 Box::pin(self.run_generic_script::<OpEvmNetwork>(

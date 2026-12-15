@@ -812,8 +812,8 @@ mod tests {
         interpreter::InstrStop,
     };
     use foundry_evm_core::evm::{
-        EvmEnv, EvmFactoryFor, FoundryEvmFactory, FoundryEvmNetwork, FoundryTxConversion, SpecFor,
-        TransactionRequestFor, TypesFor,
+        EvmEnv, EvmFactoryFor, ExecutionSpec, FoundryEvmFactory, FoundryEvmNetwork,
+        FoundryTxConversion, SpecFor, TransactionRequestFor, TypesFor,
     };
     use snapbox::{assert_data_eq, str};
 
@@ -840,7 +840,7 @@ mod tests {
             db.insert_account_info(&address, AccountInfo::default().with_code(code));
         }
         let factory = EvmFactoryFor::<FEN>::default();
-        let spec = SpecFor::<FEN>::default();
+        let spec = SpecFor::<FEN>::network_default();
         let env = EvmEnv::new(spec, factory.version(spec, 31337), Default::default());
         let mut evm = factory.create_evm(db, env);
         evm.set_inspector(TracingInspector::new(TracingInspectorConfig::default_parity()));

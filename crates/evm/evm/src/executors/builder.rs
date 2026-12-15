@@ -163,6 +163,15 @@ impl ExecutorBuilder<OpEvmNetwork> {
     }
 }
 
+#[cfg(feature = "arcology")]
+impl ExecutorBuilder<foundry_evm_core::evm::ArcologyEvmNetwork> {
+    /// Creates the default Arcology executor builder.
+    #[inline]
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
 impl ExecutorBuilder<TempoEvmNetwork> {
     /// Creates a Tempo executor builder with its native label inspector.
     #[inline]

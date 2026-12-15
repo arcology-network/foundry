@@ -240,6 +240,16 @@ impl VerifyBytecodeArgs {
                 )
                 .await
             }
+            #[cfg(feature = "arcology")]
+            NetworkVariant::Arcology => {
+                self.run_with_network::<foundry_evm::core::evm::ArcologyEvmNetwork>(
+                    config,
+                    endpoint_identity,
+                    network_was_inferred,
+                    ExecutorBuilder::<foundry_evm::core::evm::ArcologyEvmNetwork>::new(),
+                )
+                .await
+            }
             #[cfg(feature = "optimism")]
             NetworkVariant::Optimism => {
                 self.run_with_network::<OpEvmNetwork>(

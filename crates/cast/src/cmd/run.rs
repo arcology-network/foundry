@@ -320,6 +320,15 @@ impl RunArgs {
                 let result = run.execute_monad().await?;
                 run.finish(result).await
             }
+            #[cfg(feature = "arcology")]
+            NetworkVariant::Arcology => {
+                self.run_with_evm(
+                    config,
+                    evm_opts,
+                    ExecutorBuilder::<foundry_evm::core::evm::ArcologyEvmNetwork>::new(),
+                )
+                .await
+            }
             #[cfg(feature = "optimism")]
             NetworkVariant::Optimism => {
                 self.run_with_evm(config, evm_opts, ExecutorBuilder::<OpEvmNetwork>::new()).await

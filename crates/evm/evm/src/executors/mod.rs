@@ -1150,7 +1150,7 @@ fn install_env<FEN: FoundryEvmNetwork>(
     }
     // The backend's factory carries network configuration, such as Base's activation admin.
     let lifecycle = backend.lifecycle();
-    let factory = lifecycle.factory().configure_for(&lifecycle.forks().active_db(), &env);
+    let factory = lifecycle.factory().configure_for(&lifecycle.accepted_db(), &env);
     let precompiles = factory.precompiles(&env, evm.ext());
     let EvmEnv { spec, version, block, .. } = env;
     evm.set_block_and_execution_config(
@@ -1287,7 +1287,7 @@ fn execute<FEN: FoundryEvmNetwork>(
 /// Returns the default environment of `FEN`.
 #[cfg(test)]
 pub(crate) fn default_env<FEN: FoundryEvmNetwork>() -> EvmEnvFor<FEN> {
-    let spec = SpecFor::<FEN>::default();
+    let spec = <SpecFor<FEN> as foundry_evm_core::evm::ExecutionSpec>::network_default();
     let chain_id = foundry_common::DEV_CHAIN_ID;
     EvmEnv::new(spec, EvmFactoryFor::<FEN>::default().version(spec, chain_id), Default::default())
 }

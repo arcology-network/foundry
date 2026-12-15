@@ -205,8 +205,8 @@ mod tests {
     use foundry_evm_core::{
         constants::MONAD_CHEATCODE_ADDRESS,
         evm::{
-            EthEvmNetwork, EvmEnv, EvmFactoryFor, FoundryEvmFactory, FoundryEvmNetwork,
-            FoundryTxConversion, SpecFor, TransactionRequestFor, TypesFor,
+            EthEvmNetwork, EvmEnv, EvmFactoryFor, ExecutionSpec, FoundryEvmFactory,
+            FoundryEvmNetwork, FoundryTxConversion, SpecFor, TransactionRequestFor, TypesFor,
         },
     };
     use parking_lot::RwLock;
@@ -255,7 +255,7 @@ mod tests {
             db.insert_account_info(&address, account);
         }
         let factory = EvmFactoryFor::<FEN>::default();
-        let spec = SpecFor::<FEN>::default();
+        let spec = SpecFor::<FEN>::network_default();
         let env = EvmEnv::new(spec, factory.version(spec, chain_id), Default::default());
         let mut evm = factory.create_evm(db, env);
         evm.set_inspector(fuzzer);
